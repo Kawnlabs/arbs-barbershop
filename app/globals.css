@@ -350,11 +350,11 @@ button{ font:inherit; color:inherit; background:none; border:0; cursor:pointer; 
 /* ============================================================
    TESTIMONIALS
    ============================================================ */
-.quotes{ display:grid; }
-.quote{ grid-area:1/1; opacity:0; visibility:hidden; pointer-events:none; }
-.quote.on{ opacity:1; visibility:visible; pointer-events:auto; }
-.quote blockquote{ font-family:var(--display); font-size:clamp(1.5rem,3.6vw,3rem); line-height:1.24; margin:0; max-width:20ch; }
-.quote figcaption{ margin-top:30px; font-size:.66rem; letter-spacing:.22em; text-transform:uppercase; color:var(--muted); }
+.quotes{ display:grid; position:relative; min-height: 180px; }
+.quote{ grid-area:1/1; opacity:0; visibility:hidden; pointer-events:none; transition:opacity 0.6s var(--ease), transform 0.6s var(--ease); transform:translateY(12px); }
+.quote.on{ opacity:1; visibility:visible; pointer-events:auto; transform:translateY(0); }
+.quote p, .quote blockquote{ font-family:var(--display); font-size:clamp(1.5rem,3.6vw,2.8rem); line-height:1.24; margin:0; max-width:24ch; }
+.quote figcaption, .quote cite{ display:block; margin-top:26px; font-size:.66rem; letter-spacing:.22em; text-transform:uppercase; color:var(--muted); font-style:normal; }
 .q-nav{ display:flex; gap:8px; margin-top:44px; }
 .q-dot{ width:34px; height:2px; background:var(--line); position:relative; overflow:hidden; }
 .q-dot i{ position:absolute; inset:0; background:var(--champagne); transform:scaleX(0); transform-origin:left; }
@@ -441,11 +441,14 @@ button.svc{ width:100%; font:inherit; color:inherit; text-align:left; cursor:poi
    ============================================================ */
 .book{ position:fixed; inset:0; z-index:9700; display:none; }
 .book.on{ display:block; }
-.book-bg{ position:absolute; inset:0; background:rgba(6,5,4,.7); backdrop-filter:blur(6px); opacity:0; }
+.book-bg{ position:absolute; inset:0; background:rgba(6,5,4,.7); backdrop-filter:blur(6px); opacity:0; transition:opacity .4s ease; }
+.book.on .book-bg{ opacity:1; }
 .book-panel{
   position:absolute; top:0; right:0; height:100%; width:min(560px,100%); background:var(--ink-2);
   border-left:1px solid var(--line-soft); transform:translateX(100%); display:flex; flex-direction:column;
+  transition:transform .45s var(--ease-out);
 }
+.book.on .book-panel{ transform:translateX(0); }
 .book-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:20px; padding:30px 34px 22px; border-bottom:1px solid var(--line-soft); }
 .book-head h2{ font-family:var(--display); font-size:1.9rem; font-weight:400; margin:6px 0 0; }
 .book-body{ padding:30px 34px 20px; overflow-y:auto; flex:1; }

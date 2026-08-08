@@ -51,9 +51,6 @@ export default function Reviews() {
               <figure
                 key={idx}
                 className={`quote ${idx === activeIdx ? 'on' : ''}`}
-                style={{
-                  display: idx === activeIdx ? 'block' : 'none',
-                }}
               >
                 <blockquote>&ldquo;{rev.text}&rdquo;</blockquote>
                 <figcaption>{rev.author}</figcaption>
