@@ -32,12 +32,13 @@ export default function Cursor() {
     const loop = () => {
       x = lerp(x, tx, 0.18);
       y = lerp(y, ty, 0.18);
-      dot.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
-      label.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+      const transformStr = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+      dot.style.transform = transformStr;
+      label.style.transform = transformStr;
       animId = requestAnimationFrame(loop);
     };
 
-    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('mousemove', onMouseMove, { passive: true });
     animId = requestAnimationFrame(loop);
 
     const onMouseEnter = (e: Event) => {
@@ -60,8 +61,8 @@ export default function Cursor() {
     const attachListeners = () => {
       const interactables = document.querySelectorAll('a, button');
       interactables.forEach((el) => {
-        el.addEventListener('mouseenter', onMouseEnter);
-        el.addEventListener('mouseleave', onMouseLeave);
+        el.addEventListener('mouseenter', onMouseEnter, { passive: true });
+        el.addEventListener('mouseleave', onMouseLeave, { passive: true });
       });
     };
 

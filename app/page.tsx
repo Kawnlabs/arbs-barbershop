@@ -65,17 +65,22 @@ export default function Home() {
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
 
+    ScrollTrigger.config({
+      limitCallbacks: true,
+      autoRefreshEvents: 'visibilitychange,DOMContentLoaded,load',
+    });
+
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) {
       document.documentElement.classList.add('no-motion');
       return;
     }
 
-    // Lenis Smooth Scroll
+    // Lenis Smooth Scroll with low-overhead settings
     const lenis = new Lenis({
-      duration: 1.05,
+      duration: 1.0,
       smoothWheel: true,
-      touchMultiplier: 1.6,
+      touchMultiplier: 1.5,
     });
 
     lenis.on('scroll', ScrollTrigger.update);
@@ -85,7 +90,8 @@ export default function Home() {
     };
 
     gsap.ticker.add(tickerCb);
-    gsap.ticker.lagSmoothing(0);
+    // Enable lagSmoothing so frame drops on low-end CPUs recover smoothly without hitching
+    gsap.ticker.lagSmoothing(500, 33);
     document.documentElement.classList.add('lenis');
 
     // Scroll Reveals

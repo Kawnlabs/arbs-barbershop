@@ -17,6 +17,7 @@ export default function VitrineCanvas() {
         antialias: true,
         alpha: true,
         powerPreference: 'high-performance',
+        precision: 'mediump',
       });
     } catch (e) {
       canvas.style.display = 'none';
@@ -26,8 +27,9 @@ export default function VitrineCanvas() {
     let w = canvas.clientWidth || window.innerWidth;
     let h = canvas.clientHeight || window.innerHeight;
 
+    // Limit pixel ratio to 1.25 for buttery smooth 60fps performance on all GPUs
     renderer.setSize(w, h, false);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.1;
@@ -42,8 +44,8 @@ export default function VitrineCanvas() {
     const isFine = window.matchMedia('(hover:hover) and (pointer:fine)').matches;
     const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    /* ---- Gold Dust motes ---- */
-    const D = isMobile ? 1100 : 3200;
+    /* ---- Gold Dust motes (Optimized particle count) ---- */
+    const D = isMobile ? 700 : 1800;
     const dpos = new Float32Array(D * 3);
     const dsiz = new Float32Array(D);
     const doff = new Float32Array(D);
@@ -69,6 +71,7 @@ export default function VitrineCanvas() {
       blending: THREE.AdditiveBlending,
       uniforms: { uT: { value: 0 }, uA: { value: CHAMP } },
       vertexShader: `
+        precision mediump float;
         attribute float aSize;
         attribute float aOff;
         uniform float uT;
@@ -79,11 +82,12 @@ export default function VitrineCanvas() {
           p.x += sin(uT*0.18 + aOff*1.7)*0.22;
           vec4 mv = modelViewMatrix*vec4(p,1.0);
           vF = 0.30 + 0.70*smoothstep(3.4, -0.6, abs(p.x)*1.15);
-          gl_PointSize = aSize * 620.0 / -mv.z;
+          gl_PointSize = aSize * 580.0 / -mv.z;
           gl_Position = projectionMatrix*mv;
         }
       `,
       fragmentShader: `
+        precision mediump float;
         uniform vec3 uA;
         varying float vF;
         void main() {
@@ -106,6 +110,7 @@ export default function VitrineCanvas() {
       side: THREE.DoubleSide,
       uniforms: { uA: { value: CHAMP } },
       vertexShader: `
+        precision mediump float;
         varying vec2 vUv;
         void main() {
           vUv = uv;
@@ -113,6 +118,7 @@ export default function VitrineCanvas() {
         }
       `,
       fragmentShader: `
+        precision mediump float;
         uniform vec3 uA;
         varying vec2 vUv;
         void main() {
@@ -140,17 +146,21 @@ export default function VitrineCanvas() {
     };
     updateLayout();
 
+    let resizeTimer: NodeJS.Timeout;
     const handleResize = () => {
-      w = canvas.clientWidth;
-      h = canvas.clientHeight;
-      if (!w || !h) return;
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h, false);
-      updateLayout();
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        w = canvas.clientWidth;
+        h = canvas.clientHeight;
+        if (!w || !h) return;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h, false);
+        updateLayout();
+      }, 100);
     };
 
-    window.addEventListener('resize', handleResize);
+    window.addEventListener('resize', handleResize, { passive: true });
 
     let mx = 0;
     let my = 0;
@@ -163,7 +173,7 @@ export default function VitrineCanvas() {
     };
 
     if (isFine) {
-      window.addEventListener('mousemove', handleMouseMove);
+      window.addEventListener('mousemove', handleMouseMove, { passive: true });
     }
 
     const clock = new THREE.Clock();
@@ -215,6 +225,9 @@ export default function VitrineCanvas() {
       if (isFine) window.removeEventListener('mousemove', handleMouseMove);
       if (observer) observer.disconnect();
       cancelAnimationFrame(reqId);
+      dg.dispose();
+      dustMat.dispose();
+      beamMat.dispose();
       renderer.dispose();
     };
   }, []);
